@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="龙语生成器手机版：用 DeepSeek API 生成 GPT 式防御性中文。">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4efe3">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12100b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="龙语">
+  <meta name="format-detection" content="telephone=no">
+  <title>龙语生成器</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">龙</div>
+        <div class="brand-text">
+          <h1>龙语生成器</h1>
+          <p>GPT 式防御性中文</p>
+        </div>
+      </div>
+      <button class="icon-btn" id="settingsBtn" type="button" aria-label="打开设置" title="设置">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.65 8.6a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.01A1.7 1.7 0 0 0 10.05 3.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.01a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"></path>
+        </svg>
+      </button>
+    </header>
+
+    <main>
+      <div class="segmented" role="tablist" aria-label="生成模式">
+        <button type="button" class="seg-btn is-active" id="modeReply" data-mode="reply" role="tab" aria-selected="true">回复模式</button>
+        <button type="button" class="seg-btn" id="modeTranslate" data-mode="translate" role="tab" aria-selected="false">翻译模式</button>
+      </div>
+      <p class="mode-hint" id="modeHint"></p>
+
+      <section class="card composer" aria-label="输入">
+        <label for="input" class="sr-only">输入内容</label>
+        <textarea id="input" rows="4" placeholder="请输入对方的消息…" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
+        <div class="composer-row">
+          <span id="charCount" class="muted">0 字</span>
+          <button type="button" id="generateBtn" class="btn btn-primary">生成龙语</button>
+        </div>
+      </section>
+
+      <div id="keyNotice" class="notice" hidden>
+        <span>还没有配置 DeepSeek API Key。</span>
+        <button type="button" class="text-btn" id="keyNoticeBtn">去设置</button>
+      </div>
+
+      <section id="resultCard" class="card result-card" hidden aria-label="生成结果">
+        <div class="result-head">
+          <h2>生成结果</h2>
+          <button type="button" id="copyBtn" class="btn btn-ghost btn-small" disabled>复制</button>
+        </div>
+        <div id="result" class="markdown-body"></div>
+        <div id="errorBox" class="error-box" role="alert" hidden></div>
+      </section>
+
+      <p class="footnote">内容由 DeepSeek API 生成 · API Key 只保存在当前设备</p>
+    </main>
+  </div>
+
+  <div id="settingsOverlay" class="overlay" hidden>
+    <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <header class="sheet-head">
+        <h2 id="settingsTitle">设置</h2>
+        <button type="button" class="icon-btn icon-btn-sm" id="closeSettingsBtn" aria-label="关闭设置">✕</button>
+      </header>
+      <div class="sheet-body">
+        <div class="field">
+          <label for="apiKeyInput">DeepSeek API Key</label>
+          <div class="key-row">
+            <input id="apiKeyInput" type="password" placeholder="sk-…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+            <button type="button" id="toggleKeyBtn" class="btn btn-ghost btn-small">显示</button>
+          </div>
+          <p class="field-hint">只保存在这台设备的浏览器存储里，只会发送给你填写的 API 地址（默认 DeepSeek）。</p>
+        </div>
+        <div class="field">
+          <label for="modelInput">模型</label>
+          <input id="modelInput" list="modelList" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+          <datalist id="modelList">
+            <option value="deepseek-chat"></option>
+            <option value="deepseek-reasoner"></option>
+          </datalist>
+          <p class="field-hint">推荐 deepseek-chat；deepseek-reasoner 更慢，会消耗更多 tokens。</p>
+        </div>
+        <details id="advancedBox" class="advanced">
+          <summary>高级设置</summary>
+          <div class="field field-inset">
+            <label for="baseUrlInput">API Base URL</label>
+            <input id="baseUrlInput" type="url" placeholder="https://api.deepseek.com" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+            <p class="field-hint">默认 https://api.deepseek.com。自定义接口需为 OpenAI 兼容格式并允许浏览器跨域（CORS）。</p>
+          </div>
+        </details>
+        <p id="settingsError" class="field-error" role="alert" hidden></p>
+      </div>
+      <div class="sheet-actions">
+        <button type="button" id="saveSettingsBtn" class="btn btn-primary btn-block">保存设置</button>
+        <p class="sheet-foot">没有 Key？<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener noreferrer">去 DeepSeek 开放平台获取</a></p>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden></div>
+
+  <script src="./vendor/marked.min.js"></script>
+  <script src="./vendor/purify.min.js"></script>
+  <script src="./prompts.js"></script>
+  <script src="./core.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
